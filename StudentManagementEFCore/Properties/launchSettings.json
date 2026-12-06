@@ -6,7 +6,7 @@
         "ASPNETCORE_ENVIRONMENT": "Development"
       },
       "dotnetRunMessages": true,
-      "applicationUrl": "http://localhost:5299"
+      "applicationUrl": "http://localhost:5165"
     },
     "https": {
       "commandName": "Project",
@@ -14,7 +14,7 @@
         "ASPNETCORE_ENVIRONMENT": "Development"
       },
       "dotnetRunMessages": true,
-      "applicationUrl": "https://localhost:7182;http://localhost:5299"
+      "applicationUrl": "https://localhost:7125;http://localhost:5165"
     },
     "IIS Express": {
       "commandName": "IISExpress",
@@ -29,8 +29,8 @@
     "windowsAuthentication": false,
     "anonymousAuthentication": true,
     "iisExpress": {
-      "applicationUrl": "http://localhost:60749/",
-      "sslPort": 0
+      "applicationUrl": "http://localhost:56566/",
+      "sslPort": 44384
     }
   }
 }
