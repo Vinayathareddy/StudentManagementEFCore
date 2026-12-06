@@ -9,4 +9,4 @@ frontend/coverage/
 .env
 .env.*
 !.env.example
-**/appsettings.json
+**/appsettings.jsonStudentManagementEFCore/Properties/PublishProfiles/
