@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import axios from "axios";
 import "./App.css";
 
-const API_URL = "https://localhost:7182/api";
+const API_URL = "http://localhost:5165/api";
 
 const emptyStudent = {
     studentId: 0,
@@ -18,14 +18,20 @@ function getErrorMessage(error, fallback) {
     const data = error.response?.data;
 
     if (typeof data === "string") return data;
-    if (data?.title) return data.title;
     if (data?.message) return data.message;
+    if (data?.title) return data.title;
 
-    return fallback;
+    if (error.response?.status) {
+        return `${fallback} (HTTP ${error.response.status})`;
+    }
+
+    return error.message || fallback;
 }
 
-function App() {
+export default function App() {
     const [page, setPage] = useState("login");
+    const [message, setMessage] = useState("");
+    const [isSubmitting, setIsSubmitting] = useState(false);
 
     const [loginData, setLoginData] = useState({
         email: "",
@@ -40,14 +46,20 @@ function App() {
         password: ""
     });
 
-    const [message, setMessage] = useState("");
-    const [token, setToken] = useState(localStorage.getItem("token") || "");
-    const [role, setRole] = useState(localStorage.getItem("role") || "");
-    const [name, setName] = useState(localStorage.getItem("name") || "");
+    const [token, setToken] = useState(
+        localStorage.getItem("token") || ""
+    );
+    const [role, setRole] = useState(
+        localStorage.getItem("role") || ""
+    );
+    const [name, setName] = useState(
+        localStorage.getItem("name") || ""
+    );
+
     const [students, setStudents] = useState([]);
     const [student, setStudent] = useState({ ...emptyStudent });
-    const [isSaving, setIsSaving] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
+    const [isSaving, setIsSaving] = useState(false);
 
     const authHeaders = {
         headers: {
@@ -65,57 +77,79 @@ function App() {
                 `${API_URL}/students`,
                 authHeaders
             );
-
             setStudents(response.data);
         } catch (error) {
-            setMessage(getErrorMessage(error, "Unable to load students."));
+            setMessage(
+                getErrorMessage(error, "Unable to load students.")
+            );
         } finally {
             setIsLoading(false);
         }
     };
 
     useEffect(() => {
-        if (token) {
-            loadStudents();
-        }
+        if (token) loadStudents();
     }, [token]);
+
+    const openPage = (selectedPage) => {
+        setPage(selectedPage);
+        setMessage("");
+    };
 
     const handleLogin = async (e) => {
         e.preventDefault();
-        setMessage("");
+        if (isSubmitting) return;
+
+        setIsSubmitting(true);
+        setMessage("Logging in...");
 
         try {
             const response = await axios.post(
                 `${API_URL}/auth/login`,
-                loginData
+                {
+                    email: loginData.email.trim(),
+                    password: loginData.password
+                }
             );
 
-            localStorage.setItem("token", response.data.token);
-            localStorage.setItem("role", response.data.role);
-            localStorage.setItem("name", response.data.name);
+            const data = response.data;
 
-            setToken(response.data.token);
-            setRole(response.data.role);
-            setName(response.data.name);
-            setPage("dashboard");
+            if (!data.token) {
+                setMessage("Login response did not contain a token.");
+                return;
+            }
+
+            localStorage.setItem("token", data.token);
+            localStorage.setItem("role", data.role || "");
+            localStorage.setItem("name", data.name || "");
+
+            setToken(data.token);
+            setRole(data.role || "");
+            setName(data.name || "");
             setLoginData({ email: "", password: "" });
             setMessage("Login successful!");
         } catch (error) {
+            console.error("Login error:", error);
             setMessage(getErrorMessage(error, "Login failed."));
+        } finally {
+            setIsSubmitting(false);
         }
     };
 
     const handleRegister = async (e) => {
         e.preventDefault();
-        setMessage("");
+        if (isSubmitting) return;
+
+        setIsSubmitting(true);
+        setMessage("Registering...");
 
         try {
             await axios.post(`${API_URL}/auth/register`, {
                 ...registerData,
+                name: registerData.name.trim(),
                 email: registerData.email.trim()
             });
 
-            setMessage("Registration successful! Please login.");
             setRegisterData({
                 name: "",
                 dateOfBirth: "",
@@ -123,29 +157,22 @@ function App() {
                 email: "",
                 password: ""
             });
+
             setPage("login");
+            setMessage("Registration successful! Please login.");
         } catch (error) {
-            setMessage(getErrorMessage(error, "Registration failed."));
+            console.error("Registration error:", error);
+            setMessage(
+                getErrorMessage(error, "Registration failed.")
+            );
+        } finally {
+            setIsSubmitting(false);
         }
     };
 
     const saveStudent = async (e) => {
         e.preventDefault();
-
         if (isSaving) return;
-
-        const cleanEmail = student.email.trim().toLowerCase();
-
-        const duplicate = students.some(
-            (item) =>
-                item.email?.trim().toLowerCase() === cleanEmail &&
-                item.studentId !== student.studentId
-        );
-
-        if (duplicate) {
-            setMessage("This email already exists. Use a different email.");
-            return;
-        }
 
         setIsSaving(true);
         setMessage("");
@@ -164,7 +191,6 @@ function App() {
                     studentData,
                     authHeaders
                 );
-
                 setMessage("Student added successfully.");
             } else {
                 await axios.put(
@@ -172,7 +198,6 @@ function App() {
                     studentData,
                     authHeaders
                 );
-
                 setMessage("Student updated successfully.");
             }
 
@@ -201,17 +226,10 @@ function App() {
         window.scrollTo({ top: 0, behavior: "smooth" });
     };
 
-    const cancelEdit = () => {
-        setStudent({ ...emptyStudent });
-        setMessage("");
-    };
-
     const deleteStudent = async (id) => {
-        const confirmed = window.confirm(
-            "Are you sure you want to delete this student record?"
-        );
-
-        if (!confirmed) return;
+        if (!window.confirm("Are you sure you want to delete this student?")) {
+            return;
+        }
 
         try {
             await axios.delete(
@@ -243,7 +261,7 @@ function App() {
         setStudents([]);
         setStudent({ ...emptyStudent });
         setPage("login");
-        setMessage("Logged out successfully.");
+        setMessage("");
     };
 
     return (
@@ -258,21 +276,17 @@ function App() {
                     <div className="auth-card">
                         <div className="tabs">
                             <button
+                                type="button"
                                 className={page === "login" ? "active-tab" : ""}
-                                onClick={() => {
-                                    setPage("login");
-                                    setMessage("");
-                                }}
+                                onClick={() => openPage("login")}
                             >
                                 Login
                             </button>
 
                             <button
+                                type="button"
                                 className={page === "register" ? "active-tab" : ""}
-                                onClick={() => {
-                                    setPage("register");
-                                    setMessage("");
-                                }}
+                                onClick={() => openPage("register")}
                             >
                                 Register
                             </button>
@@ -288,8 +302,8 @@ function App() {
                                 <label>Email</label>
                                 <input
                                     type="email"
-                                    placeholder="Enter your email"
                                     required
+                                    placeholder="Enter your email"
                                     value={loginData.email}
                                     onChange={(e) =>
                                         setLoginData({
@@ -302,8 +316,8 @@ function App() {
                                 <label>Password</label>
                                 <input
                                     type="password"
-                                    placeholder="Enter your password"
                                     required
+                                    placeholder="Enter your password"
                                     value={loginData.password}
                                     onChange={(e) =>
                                         setLoginData({
@@ -313,8 +327,12 @@ function App() {
                                     }
                                 />
 
-                                <button className="primary-btn" type="submit">
-                                    Login
+                                <button
+                                    className="primary-btn"
+                                    type="submit"
+                                    disabled={isSubmitting}
+                                >
+                                    {isSubmitting ? "Logging in..." : "Login"}
                                 </button>
                             </form>
                         ) : (
@@ -327,7 +345,6 @@ function App() {
                                 <label>Full Name</label>
                                 <input
                                     type="text"
-                                    placeholder="Enter full name"
                                     required
                                     value={registerData.name}
                                     onChange={(e) =>
@@ -368,7 +385,6 @@ function App() {
                                 <label>Email</label>
                                 <input
                                     type="email"
-                                    placeholder="Enter email"
                                     required
                                     value={registerData.email}
                                     onChange={(e) =>
@@ -382,9 +398,8 @@ function App() {
                                 <label>Password</label>
                                 <input
                                     type="password"
-                                    placeholder="Create password"
                                     required
-                                    minLength="6"
+                                    minLength={6}
                                     value={registerData.password}
                                     onChange={(e) =>
                                         setRegisterData({
@@ -394,15 +409,17 @@ function App() {
                                     }
                                 />
 
-                                <button className="primary-btn" type="submit">
-                                    Register
+                                <button
+                                    className="primary-btn"
+                                    type="submit"
+                                    disabled={isSubmitting}
+                                >
+                                    {isSubmitting ? "Registering..." : "Register"}
                                 </button>
                             </form>
                         )}
 
-                        {message && (
-                            <p className="message">{message}</p>
-                        )}
+                        {message && <p className="message">{message}</p>}
                     </div>
                 </main>
             ) : (
@@ -410,13 +427,12 @@ function App() {
                     <section className="welcome-section">
                         <div>
                             <h2>Welcome, {name}!</h2>
-                            <p>
-                                Logged in as <strong>{role}</strong>
-                            </p>
+                            <p>Logged in as <strong>{role}</strong></p>
                         </div>
 
                         <div className="header-actions">
                             <button
+                                type="button"
                                 className="secondary-btn"
                                 onClick={loadStudents}
                                 disabled={isLoading}
@@ -424,7 +440,11 @@ function App() {
                                 {isLoading ? "Refreshing..." : "Refresh"}
                             </button>
 
-                            <button className="logout-btn" onClick={logout}>
+                            <button
+                                type="button"
+                                className="logout-btn"
+                                onClick={logout}
+                            >
                                 Logout
                             </button>
                         </div>
@@ -443,8 +463,6 @@ function App() {
                                     <div>
                                         <label>Student Name</label>
                                         <input
-                                            type="text"
-                                            placeholder="Enter student name"
                                             required
                                             value={student.name}
                                             onChange={(e) =>
@@ -490,8 +508,6 @@ function App() {
                                     <div>
                                         <label>Course</label>
                                         <input
-                                            type="text"
-                                            placeholder="Example: CSE, ECE, IT"
                                             required
                                             value={student.course}
                                             onChange={(e) =>
@@ -507,7 +523,6 @@ function App() {
                                         <label>Email</label>
                                         <input
                                             type="email"
-                                            placeholder="Enter student email"
                                             required
                                             value={student.email}
                                             onChange={(e) =>
@@ -522,8 +537,8 @@ function App() {
 
                                 <div className="form-actions">
                                     <button
-                                        className="primary-btn"
                                         type="submit"
+                                        className="primary-btn"
                                         disabled={isSaving}
                                     >
                                         {isSaving
@@ -535,9 +550,11 @@ function App() {
 
                                     {student.studentId !== 0 && (
                                         <button
-                                            className="secondary-btn"
                                             type="button"
-                                            onClick={cancelEdit}
+                                            className="secondary-btn"
+                                            onClick={() =>
+                                                setStudent({ ...emptyStudent })
+                                            }
                                         >
                                             Cancel
                                         </button>
@@ -553,18 +570,15 @@ function App() {
                                 <h2>Student Records</h2>
                                 <p>Complete list of registered student records</p>
                             </div>
-
                             <span className="record-count">
                                 Total: {students.length}
                             </span>
                         </div>
 
                         {isLoading ? (
-                            <p className="empty-message">Loading records...</p>
+                            <p>Loading records...</p>
                         ) : students.length === 0 ? (
-                            <p className="empty-message">
-                                No student records found.
-                            </p>
+                            <p>No student records found.</p>
                         ) : (
                             <div className="table-wrapper">
                                 <table>
@@ -579,37 +593,29 @@ function App() {
                                             {role === "Teacher" && <th>Actions</th>}
                                         </tr>
                                     </thead>
-
                                     <tbody>
                                         {students.map((item) => (
                                             <tr key={item.studentId}>
                                                 <td>{item.studentId}</td>
                                                 <td>{item.name}</td>
-                                                <td>
-                                                    {item.dateOfBirth?.substring(0, 10)}
-                                                </td>
-                                                <td>
-                                                    <span className="role-label">
-                                                        {item.designation}
-                                                    </span>
-                                                </td>
+                                                <td>{item.dateOfBirth?.substring(0, 10)}</td>
+                                                <td>{item.designation}</td>
                                                 <td>{item.course || "Not specified"}</td>
                                                 <td>{item.email}</td>
 
                                                 {role === "Teacher" && (
-                                                    <td className="action-cell">
+                                                    <td>
                                                         <button
+                                                            type="button"
                                                             className="edit-btn"
                                                             onClick={() => editStudent(item)}
                                                         >
                                                             Edit
                                                         </button>
-
                                                         <button
+                                                            type="button"
                                                             className="delete-btn"
-                                                            onClick={() =>
-                                                                deleteStudent(item.studentId)
-                                                            }
+                                                            onClick={() => deleteStudent(item.studentId)}
                                                         >
                                                             Delete
                                                         </button>
@@ -635,5 +641,3 @@ function App() {
         </div>
     );
 }
-
-export default App;

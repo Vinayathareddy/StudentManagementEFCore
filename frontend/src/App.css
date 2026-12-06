@@ -5,9 +5,9 @@
 
 body {
     margin: 0;
-    font-family: Arial, Helvetica, sans-serif;
-    background: #f4f6fa;
-    color: #263247;
+    font-family: Arial, sans-serif;
+    background: #f3f5f9;
+    color: #253047;
 }
 
 button,
@@ -21,7 +21,7 @@ select {
 }
 
 .app-header {
-    background: #183b66;
+    background: #243b67;
     color: white;
     text-align: center;
     padding: 25px 15px;
@@ -29,27 +29,25 @@ select {
 
     .app-header h1 {
         margin: 0 0 8px;
-        font-size: 28px;
     }
 
     .app-header p {
         margin: 0;
-        color: #dce8f6;
     }
 
 .auth-container {
     display: flex;
     justify-content: center;
-    padding: 45px 15px;
+    padding: 40px 15px;
 }
 
 .auth-card {
     width: 100%;
-    max-width: 450px;
-    background: white;
+    max-width: 430px;
     padding: 28px;
-    border-radius: 10px;
-    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.08);
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.1);
 }
 
 .tabs {
@@ -61,51 +59,48 @@ select {
     .tabs button {
         flex: 1;
         padding: 12px;
-        border: 1px solid #d7dfeb;
-        background: #f3f6fa;
-        color: #263247;
+        border: 1px solid #d5dbea;
+        background: #edf0f6;
         border-radius: 6px;
         cursor: pointer;
+        color: #243b67;
+        font-weight: bold;
     }
 
-    .tabs .active-tab {
-        background: #183b66;
-        color: white;
-        border-color: #183b66;
-    }
+        .tabs button.active-tab {
+            background: #243b67;
+            color: white;
+        }
 
-form h2 {
-    margin: 0 0 8px;
-    color: #183b66;
+.auth-card h2 {
+    margin-bottom: 8px;
 }
 
 .form-subtitle {
-    color: #748197;
+    color: #6b7280;
     margin-bottom: 22px;
 }
 
-label {
+form label {
     display: block;
     margin: 14px 0 7px;
     font-weight: 600;
-    font-size: 14px;
 }
 
-input,
-select {
+form input,
+form select {
     width: 100%;
-    padding: 11px 12px;
-    border: 1px solid #cbd4e0;
+    padding: 11px;
+    border: 1px solid #cbd2df;
     border-radius: 6px;
     background: white;
-    color: #263247;
-    outline: none;
+    min-height: 42px;
 }
 
-    input:focus,
-    select:focus {
-        border-color: #2866a5;
-        box-shadow: 0 0 0 2px rgba(40, 102, 165, 0.12);
+    form input:focus,
+    form select:focus {
+        outline: 2px solid #9bb8ed;
+        border-color: #243b67;
     }
 
 .primary-btn,
@@ -113,59 +108,47 @@ select {
 .logout-btn,
 .edit-btn,
 .delete-btn {
+    padding: 11px 17px;
     border: none;
-    padding: 10px 16px;
     border-radius: 6px;
     cursor: pointer;
     font-weight: 600;
 }
 
 .primary-btn {
-    background: #183b66;
+    width: 100%;
+    margin-top: 22px;
+    background: #243b67;
     color: white;
 }
 
-.auth-card .primary-btn {
-    width: 100%;
-    margin-top: 22px;
-    padding: 12px;
-}
+    .primary-btn:disabled,
+    .secondary-btn:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+    }
 
-.primary-btn:hover {
-    background: #245487;
-}
-
-button:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
+.message {
+    margin-top: 18px;
+    color: #243b67;
+    text-align: center;
+    overflow-wrap: anywhere;
 }
 
 .dashboard {
-    max-width: 1250px;
+    max-width: 1200px;
     margin: 30px auto;
     padding: 0 20px;
 }
 
-.welcome-section {
-    background: white;
-    border-radius: 9px;
-    padding: 22px 25px;
+.welcome-section,
+.records-heading {
     display: flex;
-    align-items: center;
     justify-content: space-between;
+    align-items: center;
     gap: 15px;
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+    flex-wrap: wrap;
 }
-
-    .welcome-section h2 {
-        color: #183b66;
-        margin: 0 0 8px;
-    }
-
-    .welcome-section p {
-        margin: 0;
-        color: #68778c;
-    }
 
 .header-actions,
 .form-actions {
@@ -174,35 +157,28 @@ button:disabled {
 }
 
 .secondary-btn {
-    background: #e7edf5;
-    color: #263e5c;
+    background: #e1e7f2;
+    color: #243b67;
 }
 
-.logout-btn,
-.delete-btn {
+.logout-btn {
     background: #b83232;
     color: white;
 }
 
 .form-section,
 .records-section {
+    margin-top: 28px;
     background: white;
-    margin-top: 25px;
     padding: 25px;
-    border-radius: 9px;
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+    border-radius: 10px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.06);
 }
-
-    .form-section h2,
-    .records-section h2 {
-        color: #183b66;
-        margin-top: 0;
-    }
 
 .form-grid {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px 22px;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 18px;
 }
 
 .full-width {
@@ -210,131 +186,66 @@ button:disabled {
 }
 
 .form-actions {
-    margin-top: 22px;
+    margin-top: 15px;
 }
 
-.records-heading {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
-    margin-bottom: 18px;
-}
-
-    .records-heading h2 {
-        margin-bottom: 6px;
+    .form-actions .primary-btn {
+        width: auto;
+        margin-top: 0;
     }
-
-    .records-heading p {
-        margin: 0;
-        color: #748197;
-        font-size: 14px;
-    }
-
-.record-count {
-    background: #eaf0f8;
-    color: #183b66;
-    padding: 9px 14px;
-    border-radius: 20px;
-    font-weight: 600;
-    white-space: nowrap;
-}
 
 .table-wrapper {
     width: 100%;
     overflow-x: auto;
+    margin-top: 20px;
 }
 
 table {
     width: 100%;
     border-collapse: collapse;
-    min-width: 850px;
-}
-
-thead {
-    background: #183b66;
-    color: white;
+    min-width: 700px;
 }
 
 th,
 td {
-    padding: 14px 12px;
+    padding: 12px;
+    border-bottom: 1px solid #e2e6ed;
     text-align: left;
-    border-bottom: 1px solid #e6ebf1;
-    font-size: 14px;
 }
 
 th {
-    font-weight: 600;
-    white-space: nowrap;
-}
-
-tbody tr:hover {
-    background: #f6f9fc;
-}
-
-.role-label {
-    background: #eaf0f8;
-    color: #183b66;
-    padding: 5px 9px;
-    border-radius: 15px;
-    font-size: 12px;
-    font-weight: 600;
-}
-
-.action-cell {
-    white-space: nowrap;
+    background: #edf1f8;
 }
 
 .edit-btn {
-    background: #e5effb;
-    color: #20558b;
+    background: #e1e7f2;
+    color: #243b67;
     margin-right: 7px;
 }
 
 .delete-btn {
-    padding: 8px 12px;
+    background: #b83232;
+    color: white;
 }
 
-.message {
-    background: #edf4fc;
-    color: #183b66;
-    padding: 11px 14px;
-    border-radius: 6px;
-    margin-top: 18px;
-    overflow-wrap: anywhere;
+.record-count {
+    font-weight: bold;
+    color: #243b67;
 }
 
 .dashboard-message {
-    margin-top: 20px;
-}
-
-.empty-message {
-    text-align: center;
-    color: #748197;
-    padding: 25px;
+    text-align: left;
 }
 
 .app-footer {
     text-align: center;
-    padding: 22px;
-    color: #7a8798;
-    font-size: 13px;
+    padding: 25px;
+    color: #667085;
 }
 
-@media (max-width: 650px) {
-    .app-header h1 {
-        font-size: 22px;
-    }
-
-    .dashboard {
-        padding: 0 12px;
-    }
-
-    .welcome-section,
-    .records-heading {
-        align-items: flex-start;
-        flex-direction: column;
+@media (max-width: 600px) {
+    .auth-card {
+        padding: 20px;
     }
 
     .form-grid {
@@ -345,12 +256,12 @@ tbody tr:hover {
         grid-column: auto;
     }
 
+    .dashboard {
+        padding: 0 12px;
+    }
+
     .form-section,
     .records-section {
         padding: 17px;
-    }
-
-    .header-actions {
-        width: 100%;
     }
 }
