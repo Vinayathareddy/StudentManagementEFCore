@@ -1,0 +1,31 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.14.37516.0 d17.14
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "StudentManagementEFCore", "StudentManagementEFCore\StudentManagementEFCore.csproj", "{9FC8C295-8D21-4D63-BF78-FEB392074841}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "StudentManagementEFCore.Tests", "StudentManagementEFCore.Tests\StudentManagementEFCore.Tests.csproj", "{DEC92240-24C3-45F9-A757-742708A261EB}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{9FC8C295-8D21-4D63-BF78-FEB392074841}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{9FC8C295-8D21-4D63-BF78-FEB392074841}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{9FC8C295-8D21-4D63-BF78-FEB392074841}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{9FC8C295-8D21-4D63-BF78-FEB392074841}.Release|Any CPU.Build.0 = Release|Any CPU
+		{DEC92240-24C3-45F9-A757-742708A261EB}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{DEC92240-24C3-45F9-A757-742708A261EB}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{DEC92240-24C3-45F9-A757-742708A261EB}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{DEC92240-24C3-45F9-A757-742708A261EB}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {A5C4D230-4BBC-4207-8DB6-D9FD118DD549}
+	EndGlobalSection
+EndGlobal
